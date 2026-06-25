@@ -1,0 +1,1895 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Music, 
+  ShoppingCart, 
+  UserPlus, 
+  LogIn, 
+  LogOut, 
+  Calendar, 
+  FileText, 
+  CheckCircle, 
+  Trash2, 
+  Printer, 
+  Search, 
+  Filter, 
+  Disc, 
+  CreditCard,
+  User,
+  ChevronRight,
+  Info,
+  Sliders,
+  Plus,
+  Edit3,
+  Check,
+  X,
+  Package,
+  TrendingUp,
+  Clock,
+  DollarSign,
+  Users,
+  MapPin,
+  AlertTriangle
+} from 'lucide-react';
+
+// 預設模擬商品資料 (更新為動態行程結構)
+const INITIAL_PRODUCTS = [
+  {
+    id: 'cd-001',
+    title: '最偉大的作品 (Greatest Works of Art)',
+    artist: '周杰倫 (Jay Chou)',
+    genre: 'Mandopop / Classical Pop',
+    price: 520,
+    coverUrl: 'https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+    releaseDate: '2026-06-15',
+    arrivalDate: '已到貨 (現貨)',
+    schedulePdfName: 'jay_chou_world_tour_taipei.pdf',
+    hasSchedule: true,
+    description: '周杰倫暌違多年的史詩級大作。融合古典鋼琴、流行節奏與華麗狂想，帶領聽眾穿梭時空，與藝術大師奇妙邂逅。',
+    scheduleEvents: [
+      { id: 'ev-1', date: '2026-06-20', location: '台北大巨蛋', detail: '新專輯首簽會暨限時握手特區' },
+      { id: 'ev-2', date: '2026-07-02', location: '高雄巨蛋', detail: '特別宣傳巡迴戶外音樂分享會' }
+    ]
+  },
+  {
+    id: 'cd-002',
+    title: 'Midnights (午夜)',
+    artist: 'Taylor Swift (泰勒絲)',
+    genre: 'Synth-Pop / Indie Pop',
+    price: 490,
+    coverUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+    releaseDate: '2026-07-01',
+    arrivalDate: '2026-07-05',
+    schedulePdfName: 'taylor_swift_eras_tour_special.pdf',
+    hasSchedule: true,
+    description: '記錄了泰勒絲生命中 13 個無眠之夜。滿溢的復古合成器與深邃自省的歌詞，是當代流行樂壇最具代表性的概念專輯之一。',
+    scheduleEvents: [
+      { id: 'ev-3', date: '2026-07-12', location: '東京巨蛋', detail: 'The Eras Tour 亞洲宣傳特別場次' }
+    ]
+  },
+  {
+    id: 'cd-003',
+    title: 'The Winning',
+    artist: 'IU (李知恩)',
+    genre: 'K-Pop / Indie Pop',
+    price: 550,
+    coverUrl: 'https://images.unsplash.com/photo-1494232410401-ad00d5433cfa?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+    releaseDate: '2026-06-25',
+    arrivalDate: '2026-06-30',
+    schedulePdfName: 'iu_winning_world_tour_guide.pdf',
+    hasSchedule: true,
+    description: 'IU 最新突破之作。以溫柔卻強大的嗓音詮釋追尋夢想與勝利的堅韌，收錄多首攻佔各大排行榜的洗腦單曲。',
+    scheduleEvents: [
+      { id: 'ev-4', date: '2026-06-28', location: '台北林口體育館', detail: '世界巡迴演唱會：台北限定場CD預售特典' }
+    ]
+  },
+  {
+    id: 'cd-004',
+    title: '自傳 (History of Tomorrow)',
+    artist: '五月天 (Mayday)',
+    genre: 'Mandopop / Rock',
+    price: 480,
+    coverUrl: 'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+    releaseDate: '2026-05-10',
+    arrivalDate: '已到貨 (現貨)',
+    schedulePdfName: '',
+    hasSchedule: false,
+    description: '五月天回歸音樂本質的磅礴自傳。耗時五年打造的感性神作，寫下屬於一整代人的青春、遺憾與勇敢。',
+    scheduleEvents: []
+  }
+];
+
+const INITIAL_USERS = [
+  { id: 'usr-01', name: '王小明', email: 'xiaoming@vancode.com', phone: '0912-345-678', address: '台北市大安區新生南路二段 1 號', joinedDate: '2026-06-01' },
+  { id: 'usr-02', name: '李美玲', email: 'meiling@vancode.com', phone: '0928-888-777', address: '台中市西屯區台灣大道三段 99 號', joinedDate: '2026-06-05' }
+];
+
+const INITIAL_ORDERS = [
+  {
+    orderId: 'VC-853291',
+    orderDate: '2026-06-12 14:30',
+    items: [
+      { id: 'cd-001', title: '最偉大的作品 (Greatest Works of Art)', artist: '周杰倫 (Jay Chou)', price: 520, quantity: 2 }
+    ],
+    total: 1040,
+    shipping: { name: '王小明', phone: '0912-345-678', address: '台北市大安區新生南路二段 1 號', notes: '希望能附贈簽唱會海報' },
+    paymentStatus: '已付款',
+    bankInfo: { bankName: '萬隆流行音樂商業銀行 (888)', accountNumber: '8888-1688-9999-520', accountName: '凡扣音樂 CD 販售專戶' }
+  },
+  {
+    orderId: 'VC-421943',
+    orderDate: '2026-06-24 10:15',
+    items: [
+      { id: 'cd-002', title: 'Midnights (午夜)', artist: 'Taylor Swift (泰勒絲)', price: 490, quantity: 1 }
+    ],
+    total: 490,
+    shipping: { name: '李美玲', phone: '0928-888-777', address: '台中市西屯區台灣大道三段 99 號', notes: '首批預購請盡快出貨' },
+    paymentStatus: '未付款',
+    bankInfo: { bankName: '萬隆流行音樂商業銀行 (888)', accountNumber: '8888-1688-9999-520', accountName: '凡扣音樂 CD 販售專戶' }
+  }
+];
+
+export default function App() {
+  const [products, setProducts] = useState(() => {
+    const local = localStorage.getItem('vc_products');
+    return local ? JSON.parse(local) : INITIAL_PRODUCTS;
+  });
+  
+  const [users, setUsers] = useState(() => {
+    const local = localStorage.getItem('vc_users');
+    return local ? JSON.parse(local) : INITIAL_USERS;
+  });
+
+  const [orders, setOrders] = useState(() => {
+    const local = localStorage.getItem('vc_orders');
+    return local ? JSON.parse(local) : INITIAL_ORDERS;
+  });
+
+  // 狀態同步機制
+  useEffect(() => {
+    localStorage.setItem('vc_products', JSON.stringify(products));
+  }, [products]);
+
+  useEffect(() => {
+    localStorage.setItem('vc_users', JSON.stringify(users));
+  }, [users]);
+
+  useEffect(() => {
+    localStorage.setItem('vc_orders', JSON.stringify(orders));
+  }, [orders]);
+
+  // 自製 UI 提示/警示框 (替代原生 alert 與 confirm)
+  const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
+  const [confirmModal, setConfirmModal] = useState({ show: false, message: '', onConfirm: null });
+
+  const triggerToast = (message, type = 'success') => {
+    setToast({ show: true, message, type });
+    setTimeout(() => {
+      setToast(prev => ({ ...prev, show: false }));
+    }, 3500);
+  };
+
+  const triggerConfirm = (message, callback) => {
+    setConfirmModal({ show: true, message, onConfirm: () => {
+      callback();
+      setConfirmModal({ show: false, message: '', onConfirm: null });
+    }});
+  };
+
+  const [currentUser, setCurrentUser] = useState(null);
+  const [cart, setCart] = useState([]);
+  const [showCartDrawer, setShowCartDrawer] = useState(false);
+  const [activeTab, setActiveTab] = useState('shop'); // 'shop', 'schedule', 'admin'
+  const [adminSubTab, setAdminSubTab] = useState('dashboard'); // 'dashboard', 'products', 'users', 'orders'
+
+  // 篩選與搜尋
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedGenre, setSelectedGenre] = useState('All');
+  const [adminProductSearch, setAdminProductSearch] = useState('');
+  const [adminUserSearch, setAdminUserSearch] = useState('');
+  const [adminOrderFilter, setAdminOrderFilter] = useState('All');
+
+  // 會員與 Modals 控制
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authMode, setAuthMode] = useState('login'); // 'login', 'register'
+  const [selectedProduct, setSelectedProduct] = useState(null); // 行程明細 Modal
+  const [lastOrder, setLastOrder] = useState(null); // 付款確認信 Modal
+  const [showInvoiceModal, setShowInvoiceModal] = useState(false);
+
+  // 表單輸入狀態
+  const [regForm, setRegForm] = useState({ email: '', password: '', name: '', phone: '', address: '' });
+  const [loginForm, setLoginForm] = useState({ email: '', password: '' });
+  const [shippingForm, setShippingForm] = useState({ name: '', phone: '', address: '', notes: '' });
+
+  // 管理端：商品編輯與新增表單
+  const [isEditingProduct, setIsEditingProduct] = useState(false);
+  const [editingProductId, setEditingProductId] = useState(null);
+  const [productForm, setProductForm] = useState({
+    title: '',
+    artist: '',
+    genre: '',
+    price: '',
+    coverUrl: '',
+    releaseDate: '',
+    arrivalDate: '',
+    hasSchedule: false,
+    schedulePdfName: '',
+    description: ''
+  });
+
+  // 管理端：單個商品巡迴行程動態列表編輯狀態
+  const [tempEvents, setTempEvents] = useState([]);
+  const [newEventInput, setNewEventInput] = useState({ date: '', location: '', detail: '' });
+
+  // 管理端：會員資料維護
+  const [editingUser, setEditingUser] = useState(null);
+  const [userForm, setUserForm] = useState({ name: '', email: '', phone: '', address: '' });
+
+  // 登入驗證
+  useEffect(() => {
+    const savedUser = localStorage.getItem('cd_user');
+    if (savedUser) {
+      setCurrentUser(JSON.parse(savedUser));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (currentUser) {
+      setShippingForm({
+        name: currentUser.name || '',
+        phone: currentUser.phone || '',
+        address: currentUser.address || '',
+        notes: ''
+      });
+    }
+  }, [currentUser]);
+
+  // 後台戰情看板數據統計
+  const stats = React.useMemo(() => {
+    const totalSales = orders
+      .filter(o => o.paymentStatus === '已付款')
+      .reduce((sum, o) => sum + o.total, 0);
+    
+    const pendingCount = orders.filter(o => o.paymentStatus === '未付款').length;
+    const totalProductsCount = products.length;
+    const totalUsersCount = users.length;
+
+    return { totalSales, pendingCount, totalProductsCount, totalUsersCount };
+  }, [orders, products, users]);
+
+  const genres = ['All', ...new Set(products.map(p => p.genre.split(' / ')[0]))];
+
+  const filteredProducts = products.filter(product => {
+    const matchesSearch = product.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                          product.artist.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesGenre = selectedGenre === 'All' || product.genre.includes(selectedGenre);
+    return matchesSearch && matchesGenre;
+  });
+
+  const addToCart = (product) => {
+    const existing = cart.find(item => item.id === product.id);
+    if (existing) {
+      setCart(cart.map(item => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item));
+    } else {
+      setCart([...cart, { ...product, quantity: 1 }]);
+    }
+    setShowCartDrawer(true);
+    triggerToast(`已將《${product.title}》加入預購車！`);
+  };
+
+  const updateQuantity = (id, delta) => {
+    setCart(cart.map(item => {
+      if (item.id === id) {
+        const newQty = item.quantity + delta;
+        return newQty > 0 ? { ...item, quantity: newQty } : null;
+      }
+      return item;
+    }).filter(Boolean));
+  };
+
+  const removeFromCart = (id) => {
+    setCart(cart.filter(item => item.id !== id));
+    triggerToast('商品已從預購車中移除', 'info');
+  };
+
+  const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+  const handleRegister = (e) => {
+    e.preventDefault();
+    if (!regForm.email || !regForm.password || !regForm.name) {
+      triggerToast('請填寫姓名、電子郵件與密碼！', 'error');
+      return;
+    }
+    const newUser = {
+      id: 'usr_' + Date.now(),
+      name: regForm.name,
+      email: regForm.email,
+      phone: regForm.phone,
+      address: regForm.address,
+      joinedDate: new Date().toLocaleDateString()
+    };
+    setUsers([...users, newUser]);
+    localStorage.setItem('cd_user', JSON.stringify(newUser));
+    setCurrentUser(newUser);
+    setShowAuthModal(false);
+    triggerToast(`註冊成功！歡迎加入 Vancode Music，${newUser.name}`);
+    setRegForm({ email: '', password: '', name: '', phone: '', address: '' });
+  };
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    const foundUser = users.find(u => u.email === loginForm.email);
+    const loggedUser = foundUser || {
+      id: 'usr_demo',
+      email: loginForm.email || 'demo@vancode-music.com',
+      name: loginForm.email ? loginForm.email.split('@')[0] : '音樂愛好者',
+      phone: '0912-345-678',
+      address: '台北市大安區新生南路二段 1 號',
+      joinedDate: new Date().toLocaleDateString()
+    };
+
+    if (!foundUser) {
+      setUsers(prev => [...prev, loggedUser]);
+    }
+
+    localStorage.setItem('cd_user', JSON.stringify(loggedUser));
+    setCurrentUser(loggedUser);
+    setShowAuthModal(false);
+    triggerToast(`登入成功！歡迎回來 ${loggedUser.name}`);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('cd_user');
+    setCurrentUser(null);
+    setCart([]);
+    triggerToast('已成功登出系統', 'info');
+  };
+
+  const handleCheckout = (e) => {
+    e.preventDefault();
+    if (cart.length === 0) {
+      triggerToast('預購車中沒有任何商品！', 'error');
+      return;
+    }
+    if (!shippingForm.name || !shippingForm.phone || !shippingForm.address) {
+      triggerToast('請填寫完整的收件資訊！', 'error');
+      return;
+    }
+
+    const orderId = 'VC-' + Math.floor(100000 + Math.random() * 900000);
+    const newOrder = {
+      orderId,
+      orderDate: new Date().toLocaleString(),
+      items: [...cart],
+      total: cartTotal,
+      shipping: { ...shippingForm },
+      paymentStatus: '未付款',
+      bankInfo: {
+        bankName: '萬隆流行音樂商業銀行 (888)',
+        accountNumber: '8888-1688-9999-520',
+        accountName: '凡扣音樂 CD 販售專戶'
+      }
+    };
+
+    setOrders([newOrder, ...orders]);
+    setLastOrder(newOrder);
+    setCart([]);
+    setShowCartDrawer(false);
+    setShowInvoiceModal(true);
+    triggerToast('預購單與付款確認信建立成功！');
+  };
+
+  // 動態日程表事件增加
+  const addTempEvent = () => {
+    if (!newEventInput.date || !newEventInput.location) {
+      triggerToast('行程之「日期」與「地點」為必填！', 'error');
+      return;
+    }
+    const newEv = {
+      id: 'ev-' + Date.now() + Math.random().toString(36).substr(2, 4),
+      date: newEventInput.date,
+      location: newEventInput.location,
+      detail: newEventInput.detail || '簽唱或音樂季演出宣傳活動'
+    };
+    setTempEvents([...tempEvents, newEv]);
+    setNewEventInput({ date: '', location: '', detail: '' });
+  };
+
+  // 動態日程表事件刪除
+  const removeTempEvent = (evId) => {
+    setTempEvents(tempEvents.filter(e => e.id !== evId));
+  };
+
+  // 管理端：發行/修改 CD
+  const handleSaveProduct = (e) => {
+    e.preventDefault();
+    if (!productForm.title || !productForm.artist || !productForm.price) {
+      triggerToast('請輸入必填欄位：專輯名稱、藝人、價格！', 'error');
+      return;
+    }
+
+    const priceNum = parseInt(productForm.price, 10);
+    if (isNaN(priceNum) || priceNum <= 0) {
+      triggerToast('商品價格必須是正整數！', 'error');
+      return;
+    }
+
+    if (isEditingProduct) {
+      // 編輯現有商品模式
+      setProducts(products.map(p => {
+        if (p.id === editingProductId) {
+          return {
+            ...p,
+            ...productForm,
+            price: priceNum,
+            coverUrl: productForm.coverUrl || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+            scheduleEvents: productForm.hasSchedule ? tempEvents : []
+          };
+        }
+        return p;
+      }));
+      triggerToast(`商品《${productForm.title}》已成功修訂！`);
+    } else {
+      // 全新商品上架模式
+      const newProduct = {
+        id: 'cd-' + Date.now(),
+        ...productForm,
+        price: priceNum,
+        coverUrl: productForm.coverUrl || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+        scheduleEvents: productForm.hasSchedule ? tempEvents : []
+      };
+      setProducts([newProduct, ...products]);
+      triggerToast(`成功上架全新商品《${newProduct.title}》！`);
+    }
+
+    // 重置表單
+    setProductForm({
+      title: '', artist: '', genre: '', price: '', coverUrl: '',
+      releaseDate: '', arrivalDate: '', hasSchedule: false, schedulePdfName: '', description: ''
+    });
+    setTempEvents([]);
+    setIsEditingProduct(false);
+    setEditingProductId(null);
+  };
+
+  // 管理端：點擊編輯現有商品
+  const startEditProduct = (p) => {
+    setIsEditingProduct(true);
+    setEditingProductId(p.id);
+    setProductForm({
+      title: p.title,
+      artist: p.artist,
+      genre: p.genre,
+      price: p.price.toString(),
+      coverUrl: p.coverUrl,
+      releaseDate: p.releaseDate,
+      arrivalDate: p.arrivalDate,
+      hasSchedule: p.hasSchedule,
+      schedulePdfName: p.schedulePdfName,
+      description: p.description
+    });
+    setTempEvents(p.scheduleEvents || []);
+  };
+
+  // 管理端：刪除商品
+  const handleDeleteProduct = (id, title) => {
+    triggerConfirm(`確認要將《${title}》從商城庫存中下架嗎？此動作無法復原！`, () => {
+      setProducts(products.filter(p => p.id !== id));
+      triggerToast(`商品《${title}》已成功下架！`, 'info');
+    });
+  };
+
+  // 會員管理：保存/新增
+  const handleSaveUser = (e) => {
+    e.preventDefault();
+    if (!userForm.name || !userForm.email) {
+      triggerToast('姓名與電子郵件為必填！', 'error');
+      return;
+    }
+
+    if (editingUser) {
+      setUsers(users.map(u => u.id === editingUser.id ? { ...u, ...userForm } : u));
+      setEditingUser(null);
+      triggerToast(`已成功修改 ${userForm.name} 的基本資料！`);
+    } else {
+      const newUser = {
+        id: 'usr_' + Date.now(),
+        ...userForm,
+        joinedDate: new Date().toLocaleDateString()
+      };
+      setUsers([...users, newUser]);
+      triggerToast(`已手動新增會員：${newUser.name}`);
+    }
+    setUserForm({ name: '', email: '', phone: '', address: '' });
+  };
+
+  // 結算與付款狀態轉變
+  const toggleOrderStatus = (orderId, currentStatus) => {
+    const nextStatus = currentStatus === '已付款' ? '未付款' : '已付款';
+    setOrders(orders.map(order => {
+      if (order.orderId === orderId) {
+        return { ...order, paymentStatus: nextStatus };
+      }
+      return order;
+    }));
+    triggerToast(`訂單 ${orderId} 結算狀態已變更為：${nextStatus}`);
+  };
+
+  return (
+    <div className="min-h-screen bg-neutral-950 text-neutral-100 font-sans flex flex-col selection:bg-rose-600 selection:text-white">
+      
+      {/* ==================== TOAST NOTIFICATION SYSTEM ==================== */}
+      {toast.show && (
+        <div className="fixed bottom-5 right-5 z-50 p-4 rounded-xl shadow-2xl border flex items-center gap-3 backdrop-blur-md transition-all duration-300 animate-slide-in bg-neutral-900/90 border-neutral-800">
+          <div className={`w-2 h-2 rounded-full ${
+            toast.type === 'success' ? 'bg-emerald-500 animate-pulse' :
+            toast.type === 'error' ? 'bg-rose-500 animate-pulse' : 'bg-sky-500'
+          }`} />
+          <span className="text-xs font-semibold text-neutral-200">{toast.message}</span>
+        </div>
+      )}
+
+      {/* ==================== CUSTOM CONFIRMATION DIALOG ==================== */}
+      {confirmModal.show && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-neutral-900 border border-neutral-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <div className="flex items-center gap-2.5 text-amber-500 mb-3">
+              <AlertTriangle className="w-5 h-5 shrink-0" />
+              <h3 className="text-sm font-black">警告與確認確認手續</h3>
+            </div>
+            <p className="text-xs text-neutral-300 leading-relaxed mb-6">{confirmModal.message}</p>
+            <div className="flex gap-3 justify-end text-xs">
+              <button 
+                onClick={() => setConfirmModal({ show: false, message: '', onConfirm: null })}
+                className="px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-white rounded-lg font-bold"
+              >
+                取消
+              </button>
+              <button 
+                onClick={confirmModal.onConfirm}
+                className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg font-bold"
+              >
+                確認執行
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== NAVIGATION HEADER ==================== */}
+      {}
+      <nav className="sticky top-0 z-40 bg-neutral-900/90 backdrop-blur-md border-b border-neutral-800 px-4 py-3 lg:px-8">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+          
+          {/* Logo */}
+          <div className="flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab('shop')}>
+            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-600 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-600/20 animate-spin-slow">
+              <Disc className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <span className="text-xl font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-white via-neutral-200 to-neutral-400 font-mono">
+                VANCODE MUSIC
+              </span>
+              <p className="text-[10px] text-rose-500 tracking-widest uppercase font-semibold">CD Shop & Admin Dashboard</p>
+            </div>
+          </div>
+
+          {/* Tab buttons */}
+          <div className="flex items-center gap-1.5 bg-neutral-950 p-1 rounded-full border border-neutral-800">
+            <button 
+              onClick={() => setActiveTab('shop')}
+              className={`px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide transition-all ${
+                activeTab === 'shop' 
+                  ? 'bg-rose-600 text-white shadow-md' 
+                  : 'text-neutral-400 hover:text-white hover:bg-neutral-900'
+              }`}
+            >
+              CD 唱片特區
+            </button>
+            <button 
+              onClick={() => setActiveTab('schedule')}
+              className={`px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide transition-all ${
+                activeTab === 'schedule' 
+                  ? 'bg-rose-600 text-white shadow-md' 
+                  : 'text-neutral-400 hover:text-white hover:bg-neutral-900'
+              }`}
+            >
+              宣傳行程 & 檔案
+            </button>
+            <button 
+              onClick={() => { setActiveTab('admin'); setAdminSubTab('dashboard'); }}
+              className={`px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide transition-all flex items-center gap-1.5 ${
+                activeTab === 'admin' 
+                  ? 'bg-amber-600 text-white shadow-md' 
+                  : 'text-amber-500/70 hover:text-amber-400 hover:bg-neutral-900 border border-transparent'
+              }`}
+            >
+              <Sliders className="w-3.5 h-3.5" />
+              <span>系統管理後端</span>
+            </button>
+          </div>
+
+          {/* Quick Access Cart & Users */}
+          <div className="flex items-center gap-4">
+            {currentUser ? (
+              <div className="flex items-center gap-3 bg-neutral-950 py-1.5 pl-3 pr-2 rounded-full border border-neutral-800">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-rose-500/20 flex items-center justify-center border border-rose-500/30">
+                    <User className="w-3.5 h-3.5 text-rose-400" />
+                  </div>
+                  <span className="text-xs font-medium text-neutral-200">{currentUser.name}</span>
+                </div>
+                <button 
+                  onClick={handleLogout}
+                  className="p-1.5 hover:bg-neutral-800 text-neutral-400 hover:text-rose-500 rounded-full transition-colors"
+                  title="登出"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <button 
+                onClick={() => { setAuthMode('login'); setShowAuthModal(true); }}
+                className="flex items-center gap-2 px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-medium rounded-full transition-all border border-neutral-700"
+              >
+                <LogIn className="w-4 h-4" />
+                <span>登入 / 註冊</span>
+              </button>
+            )}
+
+            <button 
+              onClick={() => setShowCartDrawer(true)}
+              className="relative p-2.5 bg-neutral-800 hover:bg-neutral-700 text-white rounded-full transition-all border border-neutral-700"
+            >
+              <ShoppingCart className="w-4 h-4" />
+              {cart.length > 0 && (
+                <span className="absolute -top-1 -right-1 w-5 h-5 bg-rose-600 text-white rounded-full text-[10px] flex items-center justify-center font-bold animate-pulse">
+                  {cart.reduce((sum, i) => sum + i.quantity, 0)}
+                </span>
+              )}
+            </button>
+          </div>
+
+        </div>
+      </nav>
+
+      {/* ==================== CORE CONTENT AREA ==================== */}
+      <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-8 lg:px-8">
+        
+        {/* ==================== 頁籤 1: CD 唱片商場 ==================== */}
+        {}
+        {activeTab === 'shop' && (
+          <div className="space-y-8 animate-fade-in">
+            
+            {/* Banner Block */}
+            <div className="relative overflow-hidden bg-gradient-to-r from-neutral-900 to-neutral-800/80 p-8 rounded-2xl border border-neutral-800 shadow-xl">
+              <div className="absolute right-0 top-0 opacity-10 pointer-events-none p-4">
+                <Disc className="w-64 h-64 text-rose-500 animate-spin-slow" />
+              </div>
+              <div className="max-w-xl">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20 mb-3">
+                  <Music className="w-3.5 h-3.5" /> 實體預購．體驗黑膠質感
+                </span>
+                <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">
+                  VANCODE 經典實體發行專賣
+                </h1>
+                <p className="text-xs text-neutral-400 mt-2 leading-relaxed">
+                  精選頂尖藝人的限量黑膠與預購實體 CD。隨貨附帶專屬巡迴宣傳大綱及防偽日程手札，並可產生高質感確認匯款信。
+                </p>
+              </div>
+            </div>
+
+            {/* Filter Area */}
+            <div className="bg-neutral-900 p-5 rounded-xl border border-neutral-800 flex flex-col md:flex-row gap-4 items-center justify-between shadow-lg">
+              <div className="relative w-full md:max-w-md">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500" />
+                <input 
+                  type="text" 
+                  placeholder="搜尋專輯名稱、歌手、藝人..." 
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-rose-500 transition-colors"
+                />
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 w-full md:w-auto">
+                <span className="text-xs text-neutral-400 flex items-center gap-1.5 mr-2 self-center font-semibold">
+                  <Filter className="w-3.5 h-3.5 text-neutral-500" /> 分類:
+                </span>
+                {genres.map(genre => (
+                  <button
+                    key={genre}
+                    onClick={() => setSelectedGenre(genre)}
+                    className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all ${
+                      selectedGenre === genre
+                        ? 'bg-rose-600 text-white'
+                        : 'bg-neutral-950 text-neutral-400 border border-neutral-800 hover:text-white'
+                    }`}
+                  >
+                    {genre === 'All' ? '全部風格' : genre}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Products grid */}
+            {filteredProducts.length === 0 ? (
+              <div className="text-center py-20 bg-neutral-900/40 rounded-xl border border-dashed border-neutral-800">
+                <Package className="w-12 h-12 text-neutral-600 mx-auto mb-3" />
+                <p className="text-sm text-neutral-400 font-bold">目前架上沒有符合篩選的 CD 商品</p>
+                <p className="text-xs text-neutral-500 mt-1">您可以前往「系統管理後端」手動發佈新 CD！</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredProducts.map(product => (
+                  <div 
+                    key={product.id} 
+                    className="group bg-neutral-900 rounded-xl border border-neutral-800 overflow-hidden shadow-lg hover:border-rose-500/40 transition-all duration-300 flex flex-col"
+                  >
+                    <div className="relative aspect-square overflow-hidden bg-neutral-950">
+                      <img 
+                        src={product.coverUrl} 
+                        alt={product.title} 
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      
+                      <div className="absolute top-3 left-3">
+                        <span className="px-2.5 py-1 rounded bg-black/85 backdrop-blur-sm border border-neutral-800 text-[10px] text-amber-400 font-bold">
+                          到貨狀況: {product.arrivalDate}
+                        </span>
+                      </div>
+
+                      {product.hasSchedule && (
+                        <button 
+                          onClick={() => setSelectedProduct(product)}
+                          className="absolute bottom-3 right-3 p-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg shadow-lg hover:scale-105 transition-all flex items-center gap-1.5 text-[10px] font-bold"
+                        >
+                          <Calendar className="w-3.5 h-3.5" />
+                          <span>宣傳日程 ({product.scheduleEvents?.length || 0})</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                      <div>
+                        <span className="text-[10px] text-rose-500 font-bold tracking-widest uppercase">{product.genre}</span>
+                        <h3 className="text-base font-bold text-white mt-1 group-hover:text-rose-400 transition-colors line-clamp-1">{product.title}</h3>
+                        <p className="text-xs text-neutral-400 mt-0.5">主唱藝人：{product.artist}</p>
+                        
+                        <p className="text-xs text-neutral-400 mt-3 line-clamp-3 leading-relaxed bg-neutral-950/60 p-3 rounded-lg border border-neutral-800/80">
+                          {product.description}
+                        </p>
+                      </div>
+
+                      <div className="pt-3 border-t border-neutral-800 flex items-center justify-between">
+                        <div>
+                          <span className="text-[9px] text-neutral-500 block font-bold tracking-wider uppercase">實體售價</span>
+                          <span className="text-lg font-mono font-bold text-amber-400">NT$ {product.price}</span>
+                        </div>
+                        <button 
+                          onClick={() => addToCart(product)}
+                          className="px-4 py-2 bg-neutral-800 hover:bg-rose-600 hover:text-white text-rose-400 text-xs font-semibold rounded-lg border border-neutral-700 hover:border-rose-500 transition-all flex items-center gap-1.5"
+                        >
+                          <ShoppingCart className="w-4 h-4" />
+                          <span>加預購車</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+          </div>
+        )}
+
+        {/* ==================== 頁籤 2: 宣傳行程與檔案 ==================== */}
+        {}
+        {activeTab === 'schedule' && (
+          <div className="space-y-6 animate-fade-in">
+            <div className="text-center max-w-xl mx-auto mb-8">
+              <h2 className="text-2xl font-black text-white">藝人宣傳與實體巡迴行程</h2>
+              <p className="text-xs text-neutral-400 mt-2">
+                此處顯示出貨商品關聯的動態宣傳日程，管理端可在後端自由新增各場次並提供安全認證之 PDF 下載檔案。
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {products.filter(p => p.hasSchedule).map(product => (
+                <div key={product.id} className="bg-neutral-900 rounded-2xl border border-neutral-800 p-5 flex flex-col justify-between shadow-xl">
+                  <div>
+                    <div className="flex items-center gap-4 mb-4">
+                      <img src={product.coverUrl} alt={product.title} className="w-14 h-14 object-cover rounded-xl border border-neutral-800" />
+                      <div>
+                        <span className="px-2.5 py-0.5 rounded bg-rose-500/10 border border-rose-500/20 text-[9px] text-rose-400 font-bold uppercase tracking-wider">
+                          {product.artist}
+                        </span>
+                        <h3 className="text-sm font-bold text-white mt-1 line-clamp-1">{product.title}</h3>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 bg-neutral-950 p-4 rounded-xl border border-neutral-800/60 text-xs mb-4">
+                      <div className="flex justify-between border-b border-neutral-800/40 pb-2">
+                        <span className="text-neutral-500">發售發行日:</span>
+                        <span className="text-neutral-300 font-medium">{product.releaseDate || '未定'}</span>
+                      </div>
+                      <div className="flex justify-between border-b border-neutral-800/40 pb-2">
+                        <span className="text-neutral-500">實體到貨預計:</span>
+                        <span className="text-neutral-300 font-medium">{product.arrivalDate || '未定'}</span>
+                      </div>
+                      <div className="flex justify-between items-center pt-1">
+                        <span className="text-neutral-500">專屬日程手冊 PDF:</span>
+                        <span className="text-rose-400 font-mono text-[10px] flex items-center gap-1">
+                          <FileText className="w-3.5 h-3.5 text-neutral-500" />
+                          {product.schedulePdfName || '無附帶PDF手冊'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2.5">
+                    <button 
+                      onClick={() => setSelectedProduct(product)}
+                      className="flex-1 py-2 bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-bold rounded-lg border border-neutral-700 transition-colors flex items-center justify-center gap-1.5"
+                    >
+                      <Calendar className="w-3.5 h-3.5 text-neutral-400" />
+                      <span>查看詳細日程 ({product.scheduleEvents?.length || 0})</span>
+                    </button>
+                    <button 
+                      onClick={() => triggerToast(`已成功下載對應 CD 精美宣傳日程：${product.schedulePdfName || 'vancode_guide.pdf'}`)}
+                      className="px-4 py-2 bg-rose-600/10 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-bold rounded-lg border border-rose-500/20 hover:border-rose-500 transition-all flex items-center justify-center gap-1.5"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      <span>下載 PDF</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 頁籤 3: 系統管理後端 ==================== */}
+        {}
+        {activeTab === 'admin' && (
+          <div className="space-y-6 animate-fade-in">
+            
+            {/* Header section with SubTabs */}
+            <div className="flex flex-col md:flex-row items-center justify-between border-b border-neutral-800 pb-4 gap-4">
+              <div>
+                <h2 className="text-xl font-bold text-amber-500 flex items-center gap-2">
+                  <Sliders className="w-5 h-5 text-amber-500" />
+                  <span>VANCODE 唱片行高階管理後台</span>
+                </h2>
+                <p className="text-xs text-neutral-400 mt-1">
+                  用於管理商品庫存、維護動態行程 Events、查看註冊名單、以及追蹤付款結算。
+                </p>
+              </div>
+
+              {/* Admin Panel SubTabs */}
+              <div className="flex bg-neutral-900 p-1 rounded-xl border border-neutral-800 text-xs overflow-x-auto max-w-full">
+                <button 
+                  onClick={() => setAdminSubTab('dashboard')}
+                  className={`px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${adminSubTab === 'dashboard' ? 'bg-amber-600 text-white font-bold' : 'text-neutral-400 hover:text-white'}`}
+                >
+                  數據戰情中心 (Dashboard)
+                </button>
+                <button 
+                  onClick={() => setAdminSubTab('products')}
+                  className={`px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${adminSubTab === 'products' ? 'bg-amber-600 text-white font-bold' : 'text-neutral-400 hover:text-white'}`}
+                >
+                  商品維護與自定義行程 ({products.length})
+                </button>
+                <button 
+                  onClick={() => setAdminSubTab('users')}
+                  className={`px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${adminSubTab === 'users' ? 'bg-amber-600 text-white font-bold' : 'text-neutral-400 hover:text-white'}`}
+                >
+                  註冊名單維護 ({users.length})
+                </button>
+                <button 
+                  onClick={() => setAdminSubTab('orders')}
+                  className={`px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${adminSubTab === 'orders' ? 'bg-amber-600 text-white font-bold' : 'text-neutral-400 hover:text-white'}`}
+                >
+                  預購付款結算 ({orders.length})
+                </button>
+              </div>
+            </div>
+
+            {/* Sub-tab 1: Dashboard Stats */}
+            {}
+            {adminSubTab === 'dashboard' && (
+              <div className="space-y-8 animate-fade-in">
+                
+                {/* Stats grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  
+                  <div className="bg-neutral-900 p-5 rounded-2xl border border-neutral-800 flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20 text-emerald-400 shrink-0">
+                      <DollarSign className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-neutral-500 uppercase font-black tracking-widest">已入帳銷售金額</span>
+                      <h4 className="text-lg font-mono font-bold text-white mt-0.5">TWD {stats.totalSales}</h4>
+                    </div>
+                  </div>
+
+                  <div className="bg-neutral-900 p-5 rounded-2xl border border-neutral-800 flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-amber-500/10 flex items-center justify-center border border-amber-500/20 text-amber-400 shrink-0 animate-pulse">
+                      <Clock className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-neutral-500 uppercase font-black tracking-widest">未付款/待結算單數</span>
+                      <h4 className="text-lg font-mono font-bold text-white mt-0.5">{stats.pendingCount} 單</h4>
+                    </div>
+                  </div>
+
+                  <div className="bg-neutral-900 p-5 rounded-2xl border border-neutral-800 flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-rose-500/10 flex items-center justify-center border border-rose-500/20 text-rose-400 shrink-0">
+                      <Music className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-neutral-500 uppercase font-black tracking-widest">實體 CD 在架品項</span>
+                      <h4 className="text-lg font-mono font-bold text-white mt-0.5">{stats.totalProductsCount} 張</h4>
+                    </div>
+                  </div>
+
+                  <div className="bg-neutral-900 p-5 rounded-2xl border border-neutral-800 flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-sky-500/10 flex items-center justify-center border border-sky-500/20 text-sky-400 shrink-0">
+                      <Users className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-neutral-500 uppercase font-black tracking-widest">註冊開通會員數</span>
+                      <h4 className="text-lg font-mono font-bold text-white mt-0.5">{stats.totalUsersCount} 人</h4>
+                    </div>
+                  </div>
+
+                </div>
+
+                {/* Dashboard summary overview */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  
+                  {/* Recent Activity List */}
+                  <div className="lg:col-span-7 bg-neutral-900/60 p-6 rounded-2xl border border-neutral-800 space-y-4">
+                    <h3 className="text-xs font-black text-white uppercase tracking-wider">最近預購成交活動 (即時串接)</h3>
+                    <div className="space-y-3">
+                      {orders.slice(0, 3).map(order => (
+                        <div key={order.orderId} className="flex justify-between items-center bg-neutral-950 p-4 rounded-xl border border-neutral-800 text-xs">
+                          <div className="space-y-1">
+                            <p className="font-mono font-bold text-rose-500">{order.orderId}</p>
+                            <p className="text-neutral-400">{order.shipping.name} • TWD {order.total}</p>
+                          </div>
+                          <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold ${order.paymentStatus === '已付款' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'}`}>
+                            {order.paymentStatus}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Operational Notes */}
+                  <div className="lg:col-span-5 bg-neutral-900 p-6 rounded-2xl border border-neutral-800 space-y-3">
+                    <h3 className="text-xs font-black text-white uppercase tracking-wider">後台安全操作備忘</h3>
+                    <p className="text-xs text-neutral-400 leading-relaxed">
+                      1. 付款對帳手續：請管理員手動核對萬隆商銀專戶款項，確認後於「預購付款結算」分頁將狀態點選切換至「確認已入帳」。已入帳單據的總金額會自動動態計算入 Dashboard 戰情室「銷售金額」統計中。
+                    </p>
+                    <p className="text-xs text-neutral-400 leading-relaxed">
+                      2. 自定義維護行程：若歌手行程臨時更動，可直接在「商品維護」點擊「編輯商品」，增刪對應的日程段落。更新完後，前端即時生效，不需重新上架。
+                    </p>
+                  </div>
+
+                </div>
+
+              </div>
+            )}
+
+            {/* Sub-tab 2: Products & Custom schedule event Manager */}
+            {}
+            {adminSubTab === 'products' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-fade-in">
+                
+                {/* Product form (Dynamic editor) */}
+                <form onSubmit={handleSaveProduct} className="lg:col-span-5 bg-neutral-900 p-5 rounded-2xl border border-neutral-800 space-y-4">
+                  <div className="flex justify-between items-center border-b border-neutral-800 pb-2">
+                    <h3 className="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                      <Plus className="w-4 h-4" />
+                      <span>{isEditingProduct ? '✏️ 編輯修改 CD 資訊與行程' : '➕ 上架全新 CD 唱片與自訂維護'}</span>
+                    </h3>
+                    {isEditingProduct && (
+                      <button 
+                        type="button" 
+                        onClick={() => {
+                          setIsEditingProduct(false);
+                          setEditingProductId(null);
+                          setProductForm({
+                            title: '', artist: '', genre: '', price: '', coverUrl: '',
+                            releaseDate: '', arrivalDate: '', hasSchedule: false, schedulePdfName: '', description: ''
+                          });
+                          setTempEvents([]);
+                        }}
+                        className="text-[10px] text-neutral-400 hover:text-white flex items-center gap-0.5"
+                      >
+                        <X className="w-3 h-3" />
+                        <span>取消編輯</span>
+                      </button>
+                    )}
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] text-neutral-400 font-bold mb-1">專輯名稱 *</label>
+                      <input 
+                        type="text" required
+                        placeholder="例如：最偉大的作品"
+                        value={productForm.title}
+                        onChange={(e) => setProductForm({...productForm, title: e.target.value})}
+                        className="w-full px-3 py-1.5 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] text-neutral-400 font-bold mb-1">藝人/主唱 *</label>
+                      <input 
+                        type="text" required
+                        placeholder="例如：周杰倫"
+                        value={productForm.artist}
+                        onChange={(e) => setProductForm({...productForm, artist: e.target.value})}
+                        className="w-full px-3 py-1.5 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] text-neutral-400 font-bold mb-1">風格分類 (Genre)</label>
+                      <input 
+                        type="text"
+                        placeholder="例如：Mandopop"
+                        value={productForm.genre}
+                        onChange={(e) => setProductForm({...productForm, genre: e.target.value})}
+                        className="w-full px-3 py-1.5 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] text-neutral-400 font-bold mb-1">售價 (TWD) *</label>
+                      <input 
+                        type="number" required
+                        placeholder="例如：520"
+                        value={productForm.price}
+                        onChange={(e) => setProductForm({...productForm, price: e.target.value})}
+                        className="w-full px-3 py-1.5 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] text-neutral-400 font-bold mb-1">封面圖片網址 (URL)</label>
+                    <input 
+                      type="url"
+                      placeholder="https://..."
+                      value={productForm.coverUrl}
+                      onChange={(e) => setProductForm({...productForm, coverUrl: e.target.value})}
+                      className="w-full px-3 py-1.5 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] text-neutral-400 font-bold mb-1">官方出貨日期</label>
+                      <input 
+                        type="date"
+                        value={productForm.releaseDate}
+                        onChange={(e) => setProductForm({...productForm, releaseDate: e.target.value})}
+                        className="w-full px-3 py-1.5 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] text-neutral-400 font-bold mb-1">預計到貨時間描述</label>
+                      <input 
+                        type="text"
+                        placeholder="例如：已到貨 (現貨)"
+                        value={productForm.arrivalDate}
+                        onChange={(e) => setProductForm({...productForm, arrivalDate: e.target.value})}
+                        className="w-full px-3 py-1.5 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="p-3 bg-neutral-950 rounded-lg border border-neutral-800">
+                    <label className="flex items-center gap-2 cursor-pointer text-xs">
+                      <input 
+                        type="checkbox"
+                        checked={productForm.hasSchedule}
+                        onChange={(e) => setProductForm({...productForm, hasSchedule: e.target.checked})}
+                        className="rounded border-neutral-800 text-amber-600 focus:ring-0"
+                      />
+                      <span className="font-semibold text-neutral-300">本款 CD 隨附宣傳/簽唱會行程</span>
+                    </label>
+
+                    {productForm.hasSchedule && (
+                      <div className="mt-3 space-y-3 border-t border-neutral-800/80 pt-3">
+                        <div>
+                          <label className="block text-[9px] text-neutral-400 font-bold mb-1">專屬手札行程 PDF 檔案名稱</label>
+                          <input 
+                            type="text"
+                            placeholder="例如：tour_handbook.pdf"
+                            value={productForm.schedulePdfName}
+                            onChange={(e) => setProductForm({...productForm, schedulePdfName: e.target.value})}
+                            className="w-full px-3 py-1.5 bg-neutral-900 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"
+                          />
+                        </div>
+
+                        {/* Event Manager inside Form */}
+                        <div className="space-y-2">
+                          <label className="block text-[9px] text-neutral-400 font-bold">動態自定義維護行程場次</label>
+                          
+                          {/* Event list added */}
+                          {tempEvents.length > 0 && (
+                            <div className="bg-neutral-900 p-2.5 rounded-lg space-y-1.5 max-h-36 overflow-y-auto border border-neutral-800">
+                              {tempEvents.map(ev => (
+                                <div key={ev.id} className="flex justify-between items-center bg-neutral-950 p-2 rounded border border-neutral-800/60 text-[10px]">
+                                  <div>
+                                    <p className="font-mono text-rose-400">{ev.date} - {ev.location}</p>
+                                    <p className="text-neutral-400 line-clamp-1">{ev.detail}</p>
+                                  </div>
+                                  <button 
+                                    type="button"
+                                    onClick={() => removeTempEvent(ev.id)}
+                                    className="p-1 hover:text-rose-500"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          {/* Add Event row */}
+                          <div className="bg-neutral-900 p-3 rounded-lg border border-neutral-800 space-y-2">
+                            <div className="grid grid-cols-2 gap-2">
+                              <input 
+                                type="date"
+                                value={newEventInput.date}
+                                onChange={(e) => setNewEventInput({...newEventInput, date: e.target.value})}
+                                className="w-full p-1 bg-neutral-950 border border-neutral-800 rounded text-[10px] focus:outline-none"
+                              />
+                              <input 
+                                type="text"
+                                placeholder="地點 (例如:台北小巨蛋)"
+                                value={newEventInput.location}
+                                onChange={(e) => setNewEventInput({...newEventInput, location: e.target.value})}
+                                className="w-full p-1 bg-neutral-950 border border-neutral-800 rounded text-[10px] focus:outline-none"
+                              />
+                            </div>
+                            <input 
+                              type="text"
+                              placeholder="活動內容詳情描述 (選填)"
+                              value={newEventInput.detail}
+                              onChange={(e) => setNewEventInput({...newEventInput, detail: e.target.value})}
+                              className="w-full p-1 bg-neutral-950 border border-neutral-800 rounded text-[10px] focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              onClick={addTempEvent}
+                              className="w-full py-1 bg-neutral-800 hover:bg-neutral-700 text-white rounded text-[10px] font-bold tracking-wide"
+                            >
+                              + 新增此場活動日程
+                            </button>
+                          </div>
+
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] text-neutral-400 font-bold mb-1">專輯描述細節</label>
+                    <textarea 
+                      rows="3"
+                      placeholder="簡述此音樂專輯發行特色、限量包裝明細..."
+                      value={productForm.description}
+                      onChange={(e) => setProductForm({...productForm, description: e.target.value})}
+                      className="w-full px-3 py-1.5 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500 resize-none"
+                    />
+                  </div>
+
+                  <button 
+                    type="submit"
+                    className="w-full py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-bold tracking-wider transition-colors flex items-center justify-center gap-1.5 shadow-lg shadow-amber-600/10"
+                  >
+                    <CheckCircle className="w-4 h-4" />
+                    <span>{isEditingProduct ? '修訂並儲存 CD 資訊' : '立即上架與發行 CD'}</span>
+                  </button>
+                </form>
+
+                {/* Database products list */}
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="flex flex-col sm:flex-row justify-between items-center gap-3">
+                    <h3 className="text-xs font-black uppercase tracking-wider text-neutral-400 self-start">CD 上架資料庫</h3>
+                    <div className="relative w-full sm:max-w-xs">
+                      <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-500" />
+                      <input 
+                        type="text"
+                        placeholder="篩選後端庫存..."
+                        value={adminProductSearch}
+                        onChange={(e) => setAdminProductSearch(e.target.value)}
+                        className="w-full pl-8 pr-3 py-1 bg-neutral-900 border border-neutral-850 rounded-lg text-xs text-white placeholder-neutral-500 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    {products
+                      .filter(p => p.title.toLowerCase().includes(adminProductSearch.toLowerCase()) || p.artist.toLowerCase().includes(adminProductSearch.toLowerCase()))
+                      .map(p => (
+                        <div key={p.id} className="bg-neutral-900 p-4 rounded-xl border border-neutral-850 flex items-center justify-between gap-4">
+                          <div className="flex items-center gap-3">
+                            <img src={p.coverUrl} alt={p.title} className="w-12 h-12 object-cover rounded-lg border border-neutral-800" />
+                            <div>
+                              <h4 className="text-sm font-bold text-white line-clamp-1">{p.title}</h4>
+                              <p className="text-xs text-neutral-400">{p.artist} • <span className="text-amber-400 font-mono">NT$ {p.price}</span></p>
+                              <div className="flex flex-wrap gap-2 items-center mt-1 text-[10px] text-neutral-500">
+                                <span>出貨: {p.releaseDate || '未定'}</span>
+                                <span>|</span>
+                                <span>預計到貨: {p.arrivalDate || '未定'}</span>
+                                {p.hasSchedule && (
+                                  <>
+                                    <span>|</span>
+                                    <span className="text-rose-400 font-bold">📄 含行程 ({p.scheduleEvents?.length || 0})</span>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button 
+                              onClick={() => startEditProduct(p)}
+                              className="p-1.5 bg-amber-600/10 hover:bg-amber-600 text-amber-400 hover:text-white rounded-lg transition-all"
+                              title="編輯此商品"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+                            <button 
+                              onClick={() => handleDeleteProduct(p.id, p.title)}
+                              className="p-1.5 bg-rose-600/10 hover:bg-rose-600 text-rose-400 hover:text-white rounded-lg transition-all"
+                              title="下架此商品"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+
+              </div>
+            )}
+
+            {/* Sub-tab 3: User list Management */}
+            {}
+            {adminSubTab === 'users' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-fade-in">
+                
+                {/* Form users */}
+                <form onSubmit={handleSaveUser} className="lg:col-span-4 bg-neutral-900 p-5 rounded-2xl border border-neutral-800 space-y-4">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-amber-400 border-b border-neutral-800 pb-2">
+                    {editingUser ? '✏️ 編輯修改會員資料' : '➕ 手動新增新會員'}
+                  </h3>
+                  <div>
+                    <label className="block text-[10px] text-neutral-400 font-bold mb-1">姓名 *</label>
+                    <input 
+                      type="text" required
+                      value={userForm.name}
+                      onChange={(e) => setUserForm({...userForm, name: e.target.value})}
+                      className="w-full px-3 py-1.5 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-neutral-400 font-bold mb-1">電子郵件 / Email *</label>
+                    <input 
+                      type="email" required
+                      value={userForm.email}
+                      onChange={(e) => setUserForm({...userForm, email: e.target.value})}
+                      className="w-full px-3 py-1.5 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-neutral-400 font-bold mb-1">電話</label>
+                    <input 
+                      type="tel"
+                      value={userForm.phone}
+                      onChange={(e) => setUserForm({...userForm, phone: e.target.value})}
+                      className="w-full px-3 py-1.5 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-neutral-400 font-bold mb-1">收件地址</label>
+                    <input 
+                      type="text"
+                      value={userForm.address}
+                      onChange={(e) => setUserForm({...userForm, address: e.target.value})}
+                      className="w-full px-3 py-1.5 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="flex gap-2">
+                    {editingUser && (
+                      <button 
+                        type="button" 
+                        onClick={() => { setEditingUser(null); setUserForm({ name: '', email: '', phone: '', address: '' }); }}
+                        className="flex-1 py-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-400 rounded-lg text-xs font-bold"
+                      >
+                        取消
+                      </button>
+                    )}
+                    <button 
+                      type="submit" 
+                      className="flex-1 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-bold"
+                    >
+                      儲存會員
+                    </button>
+                  </div>
+                </form>
+
+                {/* Users table */}
+                <div className="lg:col-span-8 bg-neutral-900 rounded-2xl border border-neutral-800 overflow-hidden shadow-xl space-y-4 p-4">
+                  <div className="flex justify-between items-center gap-3">
+                    <h3 className="text-xs font-black text-white uppercase tracking-wider">開通會員清單</h3>
+                    <div className="relative w-full sm:max-w-xs">
+                      <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-500" />
+                      <input 
+                        type="text"
+                        placeholder="搜尋會員..."
+                        value={adminUserSearch}
+                        onChange={(e) => setAdminUserSearch(e.target.value)}
+                        className="w-full pl-8 pr-3 py-1 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs text-neutral-300">
+                      <thead className="bg-neutral-950 text-neutral-400 uppercase tracking-wider text-[10px] border-b border-neutral-800">
+                        <tr>
+                          <th className="p-3">姓名</th>
+                          <th className="p-3">Email</th>
+                          <th className="p-3">聯絡電話</th>
+                          <th className="p-3">收件地址</th>
+                          <th className="p-3 text-right">操作</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-neutral-800/60">
+                        {users
+                          .filter(u => u.name.toLowerCase().includes(adminUserSearch.toLowerCase()) || u.email.toLowerCase().includes(adminUserSearch.toLowerCase()))
+                          .map(u => (
+                            <tr key={u.id} className="hover:bg-neutral-850/40">
+                              <td className="p-3 font-bold text-white">{u.name}</td>
+                              <td className="p-3 font-mono">{u.email}</td>
+                              <td className="p-3 text-neutral-400">{u.phone || '未填'}</td>
+                              <td className="p-3 text-neutral-500 max-w-[150px] truncate">{u.address || '未填'}</td>
+                              <td className="p-3 text-right">
+                                <button 
+                                  onClick={() => { setEditingUser(u); setUserForm(u); }}
+                                  className="p-1 hover:text-amber-400 transition-colors"
+                                  title="修改基本資料"
+                                >
+                                  <Edit3 className="w-4 h-4" />
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+              </div>
+            )}
+
+            {/* Sub-tab 4: Presell checkouts and bank balance reconciliation */}
+            {}
+            {adminSubTab === 'orders' && (
+              <div className="bg-neutral-900 rounded-2xl border border-neutral-800 p-5 shadow-xl space-y-4 animate-fade-in">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                  <div>
+                    <h3 className="text-xs font-black text-white uppercase tracking-wider">匯款帳單結算</h3>
+                    <p className="text-[10px] text-neutral-500 mt-1">
+                      核對臨櫃/ATM實體匯款後，請點選「確認已入帳」。入帳款項將自動併入 Dashboard 的銷售營收中。
+                    </p>
+                  </div>
+
+                  <div className="flex bg-neutral-950 p-0.5 rounded-lg border border-neutral-850 text-[10px]">
+                    {['All', '已付款', '未付款'].map(status => (
+                      <button
+                        key={status}
+                        onClick={() => setAdminOrderFilter(status)}
+                        className={`px-3 py-1 rounded transition-colors ${adminOrderFilter === status ? 'bg-amber-600 text-white font-bold' : 'text-neutral-400'}`}
+                      >
+                        {status === 'All' ? '全部單據' : status}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs text-neutral-300">
+                    <thead className="bg-neutral-950 text-neutral-400 uppercase tracking-wider text-[10px] border-b border-neutral-800">
+                      <tr>
+                        <th className="p-4">單號</th>
+                        <th className="p-4">預購明細與數量</th>
+                        <th className="p-4">收件/通知人</th>
+                        <th className="p-4 text-right">結算總計</th>
+                        <th className="p-4">付款狀態</th>
+                        <th className="p-4 text-right">入帳核實與結算</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-neutral-800/80">
+                      {orders
+                        .filter(o => adminOrderFilter === 'All' || o.paymentStatus === adminOrderFilter)
+                        .map(o => (
+                          <tr key={o.orderId} className="hover:bg-neutral-850/30">
+                            <td className="p-4 font-mono font-bold text-rose-500">{o.orderId}</td>
+                            <td className="p-4 space-y-1">
+                              {o.items.map((it, idx) => (
+                                <div key={idx} className="text-neutral-300 font-semibold">
+                                  《{it.title}》 &times; {it.quantity}
+                                </div>
+                              ))}
+                              <p className="text-[9px] text-neutral-500">時間: {o.orderDate}</p>
+                            </td>
+                            <td className="p-4">
+                              <div className="font-bold text-white">{o.shipping.name}</div>
+                              <div className="text-[10px] text-neutral-500">{o.shipping.phone}</div>
+                              <div className="text-[10px] text-neutral-500 max-w-[140px] truncate">{o.shipping.address}</div>
+                            </td>
+                            <td className="p-4 text-right font-mono font-bold text-amber-400">NT$ {o.total}</td>
+                            <td className="p-4">
+                              <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${o.paymentStatus === '已付款' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400 animate-pulse'}`}>
+                                {o.paymentStatus}
+                              </span>
+                            </td>
+                            <td className="p-4 text-right">
+                              <button 
+                                onClick={() => toggleOrderStatus(o.orderId, o.paymentStatus)}
+                                className={`px-3 py-1.5 rounded-lg text-[10px] font-bold tracking-wide transition-all ${
+                                  o.paymentStatus === '已付款' 
+                                    ? 'bg-amber-600/20 hover:bg-amber-600 text-amber-400 hover:text-white' 
+                                    : 'bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white'
+                                }`}
+                              >
+                                {o.paymentStatus === '已付款' ? '設為未付款' : '確認已入帳'}
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+          </div>
+        )}
+
+      </main>
+
+      {/* ==================== 模組 1: 右側抽屜式預購車 Drawer ==================== */}
+      {}
+      {showCartDrawer && (
+        <div className="fixed inset-0 z-50 overflow-hidden bg-black/75 backdrop-blur-sm">
+          <div className="absolute inset-0 overflow-hidden">
+            <div className="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10">
+              <div className="pointer-events-auto w-screen max-w-md">
+                <div className="flex h-full flex-col bg-neutral-900 shadow-2xl border-l border-neutral-800">
+                  
+                  <div className="flex items-center justify-between p-6 border-b border-neutral-800 bg-neutral-950">
+                    <h2 className="text-sm font-bold text-white flex items-center gap-2 font-mono">
+                      <ShoppingCart className="w-4 h-4 text-rose-500" />
+                      <span>預購購物車 ({cart.reduce((sum, i) => sum + i.quantity, 0)} 件)</span>
+                    </h2>
+                    <button 
+                      onClick={() => setShowCartDrawer(false)}
+                      className="p-1 text-neutral-400 hover:text-white"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                    {cart.length === 0 ? (
+                      <div className="text-center py-20">
+                        <Disc className="w-12 h-12 text-neutral-600 mx-auto mb-3 animate-spin-slow" />
+                        <p className="text-xs text-neutral-400">預購車內目前沒有任何 CD</p>
+                        <p className="text-[10px] text-neutral-500 mt-1">返回「CD 唱片特區」挑選心動的旋律吧！</p>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="space-y-4">
+                          {cart.map(item => (
+                            <div key={item.id} className="flex gap-4 p-3 bg-neutral-950 rounded-xl border border-neutral-800/80">
+                              <img src={item.coverUrl} alt={item.title} className="w-12 h-12 object-cover rounded-lg border border-neutral-800" />
+                              <div className="flex-1">
+                                <h4 className="text-xs font-bold text-white line-clamp-1">{item.title}</h4>
+                                <p className="text-[10px] text-neutral-500">{item.artist}</p>
+                                <p className="text-xs text-amber-400 font-mono mt-1">NT$ {item.price}</p>
+                                
+                                <div className="flex items-center justify-between mt-2">
+                                  <div className="flex items-center border border-neutral-800 bg-neutral-900 rounded-md p-0.5 scale-90 origin-left">
+                                    <button onClick={() => updateQuantity(item.id, -1)} className="w-5 h-5 text-neutral-400 hover:text-white">-</button>
+                                    <span className="w-6 text-center text-[10px] font-mono font-bold">{item.quantity}</span>
+                                    <button onClick={() => updateQuantity(item.id, 1)} className="w-5 h-5 text-neutral-400 hover:text-white">+</button>
+                                  </div>
+                                  <button onClick={() => removeFromCart(item.id)} className="text-[10px] text-neutral-500 hover:text-rose-500 flex items-center gap-0.5">
+                                    <Trash2 className="w-3 h-3" />
+                                    <span>移除</span>
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="p-3 bg-neutral-950 rounded-xl border border-neutral-800 flex justify-between items-center text-xs">
+                          <span className="text-neutral-400 font-semibold">應付預購總計:</span>
+                          <span className="text-base font-mono font-bold text-rose-500">NT$ {cartTotal}</span>
+                        </div>
+
+                        <form onSubmit={handleCheckout} className="space-y-3 bg-neutral-950 p-4 rounded-xl border border-neutral-800">
+                          <h3 className="text-[10px] font-black uppercase text-amber-400 tracking-wider mb-2 flex items-center gap-1.5">
+                            <CreditCard className="w-3.5 h-3.5" />
+                            <span>填寫實體付款與收件資訊</span>
+                          </h3>
+                          
+                          <div>
+                            <label className="block text-[9px] text-neutral-400 mb-0.5">收件姓名 *</label>
+                            <input 
+                              type="text" required
+                              value={shippingForm.name}
+                              onChange={(e) => setShippingForm({ ...shippingForm, name: e.target.value })}
+                              className="w-full px-3 py-1 bg-neutral-900 border border-neutral-850 rounded-lg text-xs text-white focus:outline-none"
+                              placeholder="例如：王小明"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[9px] text-neutral-400 mb-0.5">行動電話 *</label>
+                            <input 
+                              type="tel" required
+                              value={shippingForm.phone}
+                              onChange={(e) => setShippingForm({ ...shippingForm, phone: e.target.value })}
+                              className="w-full px-3 py-1 bg-neutral-900 border border-neutral-850 rounded-lg text-xs text-white focus:outline-none"
+                              placeholder="例如：0912-345-678"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[9px] text-neutral-400 mb-0.5">實體寄送地址 *</label>
+                            <input 
+                              type="text" required
+                              value={shippingForm.address}
+                              onChange={(e) => setShippingForm({ ...shippingForm, address: e.target.value })}
+                              className="w-full px-3 py-1 bg-neutral-900 border border-neutral-850 rounded-lg text-xs text-white focus:outline-none"
+                              placeholder="請輸入詳細寄送地址"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[9px] text-neutral-400 mb-0.5">備註 / 行程特殊卡要求</label>
+                            <input 
+                              type="text"
+                              value={shippingForm.notes}
+                              onChange={(e) => setShippingForm({ ...shippingForm, notes: e.target.value })}
+                              className="w-full px-3 py-1 bg-neutral-900 border border-neutral-850 rounded-lg text-xs text-white focus:outline-none"
+                              placeholder="例如：希望附隨行特典卡"
+                            />
+                          </div>
+
+                          <button 
+                            type="submit"
+                            className="w-full mt-2 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold tracking-wider flex items-center justify-center gap-1.5 shadow-lg shadow-rose-600/10"
+                          >
+                            <CheckCircle className="w-4 h-4" />
+                            <span>建立並產生付款確認信</span>
+                          </button>
+                        </form>
+                      </>
+                    )}
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== 模組 2: 註冊 / 登入 Modal ==================== */}
+      {}
+      {showAuthModal && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-neutral-900 border border-neutral-800 rounded-2xl max-w-md w-full p-6 relative shadow-2xl">
+            <button 
+              onClick={() => setShowAuthModal(false)}
+              className="absolute top-4 right-4 text-neutral-400 hover:text-white text-lg font-bold"
+            >
+              &times;
+            </button>
+
+            <div className="flex border-b border-neutral-800 mb-6">
+              <button 
+                onClick={() => setAuthMode('login')}
+                className={`flex-1 pb-3 text-sm font-semibold transition-colors ${authMode === 'login' ? 'text-rose-500 border-b-2 border-rose-500' : 'text-neutral-500 hover:text-neutral-300'}`}
+              >
+                快速登入
+              </button>
+              <button 
+                onClick={() => setAuthMode('register')}
+                className={`flex-1 pb-3 text-sm font-semibold transition-colors ${authMode === 'register' ? 'text-rose-500 border-b-2 border-rose-500' : 'text-neutral-500 hover:text-neutral-300'}`}
+              >
+                註冊開通新帳號
+              </button>
+            </div>
+
+            {authMode === 'login' ? (
+              <form onSubmit={handleLogin} className="space-y-4">
+                <p className="text-xs text-neutral-400 leading-relaxed bg-neutral-950 p-3 rounded-xl border border-neutral-800">
+                  💡 <strong>極速體驗：</strong>輸入任何 Email 點擊登入即可。若不屬於現有會員，系統會自動在後台新增並幫您快速開通會員！
+                </p>
+                <div>
+                  <label className="block text-[10px] text-neutral-400 uppercase font-bold mb-1">電子郵件 / Email</label>
+                  <input 
+                    type="email" 
+                    value={loginForm.email}
+                    onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
+                    className="w-full px-3.5 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none focus:border-rose-500"
+                    placeholder="demo@vancode.com"
+                  />
+                </div>
+                <button 
+                  type="submit" 
+                  className="w-full py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold uppercase transition-all tracking-wide mt-2"
+                >
+                  立即登入體驗
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleRegister} className="space-y-3">
+                <div>
+                  <label className="block text-[10px] text-neutral-400 font-bold mb-0.5">電子郵件 *</label>
+                  <input 
+                    type="email" required
+                    value={regForm.email}
+                    onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
+                    className="w-full px-3 py-1.5 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none"
+                    placeholder="example@vancode.com"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] text-neutral-400 font-bold mb-0.5">密碼 *</label>
+                  <input 
+                    type="password" required
+                    value={regForm.password}
+                    onChange={(e) => setRegForm({ ...regForm, password: e.target.value })}
+                    className="w-full px-3 py-1.5 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none"
+                    placeholder="自訂密碼"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] text-neutral-400 font-bold mb-0.5">會員姓名 *</label>
+                  <input 
+                    type="text" required
+                    value={regForm.name}
+                    onChange={(e) => setRegForm({ ...regForm, name: e.target.value })}
+                    className="w-full px-3 py-1.5 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none"
+                    placeholder="例如：林志明"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] text-neutral-400 font-bold mb-0.5">聯絡電話</label>
+                  <input 
+                    type="tel"
+                    value={regForm.phone}
+                    onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })}
+                    className="w-full px-3 py-1.5 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none"
+                    placeholder="0912-345-678"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] text-neutral-400 font-bold mb-0.5">實體收件地址</label>
+                  <input 
+                    type="text"
+                    value={regForm.address}
+                    onChange={(e) => setRegForm({ ...regForm, address: e.target.value })}
+                    className="w-full px-3 py-1.5 bg-neutral-950 border border-neutral-800 rounded-lg text-xs text-white focus:outline-none"
+                    placeholder="寄送詳細地址"
+                  />
+                </div>
+                <button 
+                  type="submit" 
+                  className="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold uppercase transition-all tracking-wide mt-2"
+                >
+                  註冊並立即開通
+                </button>
+              </form>
+            )}
+
+          </div>
+        </div>
+      )}
+
+      {/* ==================== 模組 3: 行程詳情對話框 (動態讀取) ==================== */}
+      {}
+      {selectedProduct && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-neutral-900 border border-neutral-800 rounded-2xl max-w-lg w-full p-6 relative shadow-2xl">
+            <button 
+              onClick={() => setSelectedProduct(null)}
+              className="absolute top-4 right-4 text-neutral-400 hover:text-white text-lg font-bold"
+            >
+              &times;
+            </button>
+
+            <div className="flex items-center gap-4 mb-6">
+              <img src={selectedProduct.coverUrl} alt={selectedProduct.title} className="w-16 h-16 object-cover rounded-xl border border-neutral-800" />
+              <div>
+                <span className="text-xs text-rose-500 font-semibold uppercase">{selectedProduct.artist}</span>
+                <h3 className="text-base font-black text-white">{selectedProduct.title}</h3>
+                <p className="text-[10px] text-neutral-500">維護手冊 PDF：{selectedProduct.schedulePdfName || '預設檔'}</p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div className="bg-neutral-950 p-4 rounded-xl border border-neutral-800">
+                <span className="text-[10px] text-neutral-500 font-bold uppercase block mb-3">官方巡迴宣傳日程表 (動態載入)</span>
+                
+                {(!selectedProduct.scheduleEvents || selectedProduct.scheduleEvents.length === 0) ? (
+                  <p className="text-xs text-neutral-500 py-3 text-center">本張 CD 音樂專輯目前無新增安排行程演出活動。</p>
+                ) : (
+                  <div className="space-y-3.5 max-h-52 overflow-y-auto pr-1">
+                    {selectedProduct.scheduleEvents.map(ev => (
+                      <div key={ev.id} className="flex gap-4 text-xs border-b border-neutral-900/60 pb-2">
+                        <div className="text-rose-500 font-mono w-24 shrink-0 font-bold flex items-center gap-1">
+                          <Calendar className="w-3.5 h-3.5" />
+                          <span>{ev.date}</span>
+                        </div>
+                        <div className="space-y-0.5">
+                          <p className="text-neutral-200 font-bold flex items-center gap-1 text-[11px]">
+                            <MapPin className="w-3 h-3 text-neutral-500" />
+                            {ev.location}
+                          </p>
+                          <p className="text-neutral-400 text-[10px]">{ev.detail}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {selectedProduct.schedulePdfName && (
+                <div className="p-3 bg-neutral-950 rounded-xl border border-neutral-800 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <FileText className="w-5 h-5 text-rose-500" />
+                    <div className="text-left">
+                      <p className="text-xs font-bold text-white">詳細日程 PDF 下載</p>
+                      <p className="text-[9px] text-neutral-500">防偽戳記專屬簽發手冊</p>
+                    </div>
+                  </div>
+                  <button 
+                    onClick={() => triggerToast(`[下載成功] 檔案：${selectedProduct.schedulePdfName}`)}
+                    className="px-3 py-1 bg-neutral-850 hover:bg-neutral-800 text-white text-[10px] rounded-lg border border-neutral-700 transition-colors"
+                  >
+                    下載
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-6 flex justify-end">
+              <button 
+                onClick={() => setSelectedProduct(null)}
+                className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-lg"
+              >
+                關閉行程
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== 模組 4: 實體付款確認信/單據 (列印優化樣式) ==================== */}
+      {}
+      {showInvoiceModal && lastOrder && (
+        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white text-neutral-900 rounded-2xl max-w-xl w-full p-6 relative my-8 shadow-2xl print:my-0 print:p-0 print:shadow-none animate-fade-in">
+            
+            <button 
+              onClick={() => setShowInvoiceModal(false)}
+              className="absolute top-4 right-4 text-neutral-500 hover:text-neutral-800 text-xl font-bold print:hidden"
+            >
+              &times;
+            </button>
+
+            <div className="text-center pb-4 border-b-2 border-neutral-200">
+              <div className="flex items-center justify-center gap-2 mb-1">
+                <Disc className="w-6 h-6 text-rose-600" />
+                <span className="text-lg font-black tracking-widest text-neutral-950">VANCODE MUSIC</span>
+              </div>
+              <h2 className="text-base font-bold text-neutral-800">實體匯款付款預購單</h2>
+              <p className="text-[10px] text-neutral-500">請列印此張確認信單據，並於出貨發售日前完成匯款付款</p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 py-4 text-xs border-b border-neutral-200">
+              <div>
+                <p className="text-neutral-400 font-bold">預購對帳單號</p>
+                <p className="font-mono text-sm font-bold text-rose-600 mt-0.5">{lastOrder.orderId}</p>
+                <p className="text-neutral-600 mt-1">單據成立: {lastOrder.orderDate}</p>
+                <p className="text-neutral-600">結算狀態: <span className="bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold text-[9px]">等待管理端對帳 (未付款)</span></p>
+              </div>
+              <div>
+                <p className="text-neutral-400 font-bold">預定寄送收件資訊</p>
+                <p className="font-bold text-neutral-800 mt-0.5">{lastOrder.shipping.name}</p>
+                <p className="text-neutral-600">聯絡電話: {lastOrder.shipping.phone}</p>
+                <p className="text-neutral-600">收件地址: {lastOrder.shipping.address}</p>
+                {lastOrder.shipping.notes && (
+                  <p className="text-neutral-500 italic">備註: {lastOrder.shipping.notes}</p>
+                )}
+              </div>
+            </div>
+
+            <div className="py-4 border-b border-neutral-200 text-xs">
+              <p className="text-neutral-400 font-bold mb-2">預購 CD 清單</p>
+              <div className="space-y-2">
+                {lastOrder.items.map(item => (
+                  <div key={item.id} className="flex justify-between items-center text-xs">
+                    <span className="font-bold text-neutral-850">{item.title} (x{item.quantity})</span>
+                    <span className="font-mono text-neutral-900">NT$ {item.price * item.quantity}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 pt-3 border-t border-dashed border-neutral-200 flex justify-between items-center">
+                <span className="font-bold text-neutral-800">應付付款 TWD 總計</span>
+                <span className="text-base font-mono font-bold text-rose-600">NT$ {lastOrder.total}</span>
+              </div>
+            </div>
+
+            {/* Account Bank transfer instructions */}
+            <div className="mt-4 p-4 bg-amber-50 rounded-xl border border-amber-200 text-xs">
+              <h3 className="font-bold text-amber-950 flex items-center gap-1.5 mb-2">
+                <CreditCard className="w-4 h-4 text-amber-700" />
+                <span>請透過網路銀行或實體 ATM 轉帳：</span>
+              </h3>
+              <div className="space-y-1 text-neutral-700 text-[11px]">
+                <p><strong>收款銀行：</strong>{lastOrder.bankInfo.bankName}</p>
+                <p><strong>對帳帳號：</strong><span className="font-mono font-bold text-neutral-950 select-all">{lastOrder.bankInfo.accountNumber}</span></p>
+                <p><strong>收款戶名：</strong>{lastOrder.bankInfo.accountName}</p>
+              </div>
+              <p className="text-[9px] text-amber-800 mt-3 leading-relaxed">
+                * 提醒您：匯款轉帳完成後，請保留此聯單據或載明。對帳完成後，您可至後台確認「已付款」出貨狀態，若有問題請與 Vancode 音樂客服聯繫。
+              </p>
+            </div>
+
+            <div className="mt-4 flex flex-col items-center justify-center gap-1 py-3 bg-neutral-50 rounded-xl border border-neutral-200">
+              <div className="w-40 h-6 bg-neutral-950 flex items-center justify-center text-white text-[9px] font-mono tracking-widest rounded">
+                |||| | ||||| ||| ||| |||| |
+              </div>
+              <p className="text-[8px] text-neutral-400 font-mono">VC-ONLINE-VALIDATOR-2026</p>
+            </div>
+
+            <div className="mt-6 flex gap-3 justify-end print:hidden">
+              <button 
+                onClick={() => setShowInvoiceModal(false)}
+                className="px-4 py-1.5 bg-neutral-200 hover:bg-neutral-300 text-neutral-700 text-xs font-bold rounded-lg"
+              >
+                關閉
+              </button>
+              <button 
+                onClick={handlePrint}
+                className="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg shadow flex items-center gap-1.5"
+              >
+                <Printer className="w-4 h-4" />
+                <span>立即列印匯款單</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}
